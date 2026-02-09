@@ -44,9 +44,8 @@ def get_engine():
 
 def create_table_if_not_exists():
     engine = get_engine()
-    with engine.connect() as conn:
+    with engine.begin() as conn:
         conn.execute(text(CREATE_TABLE_SQL))
-        conn.commit()
 
 def load_csv_to_postgres():
     if not os.path.isfile(CSV_PATH):

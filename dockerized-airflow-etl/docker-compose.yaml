@@ -26,6 +26,7 @@ services:
       PG_DB: airflow
       PG_USER: airflow
       PG_PASSWORD: airflow
+      AIRFLOW__WEBSERVER__SECRET_KEY: "my_super_secret_key_123"
     volumes:
       - ../dags:/opt/airflow/dags
       - ./data:/opt/airflow/data
@@ -47,6 +48,7 @@ services:
       PG_DB: airflow
       PG_USER: airflow
       PG_PASSWORD: airflow
+      AIRFLOW__WEBSERVER__SECRET_KEY: "my_super_secret_key_123"
 
     volumes:
       - ../dags:/opt/airflow/dags
@@ -67,6 +69,7 @@ services:
       PG_DB: airflow
       PG_USER: airflow
       PG_PASSWORD: airflow
+      AIRFLOW__WEBSERVER__SECRET_KEY: "my_super_secret_key_123"
     volumes:
       - ../dags:/opt/airflow/dags
       - ./data:/opt/airflow/data
