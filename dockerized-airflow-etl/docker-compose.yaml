@@ -1,0 +1,76 @@
+services:
+  postgres:
+    image: postgres:14
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: airflow
+      POSTGRES_DB: airflow
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+
+  airflow_init:
+    image: apache/airflow:2.7.1
+    depends_on: 
+      - postgres
+    environment:
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__CORE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres:5432/airflow
+      _AIRFLOW_WWW_USER_USERNAME: admin
+      _AIRFLOW_WWW_USER_PASSWORD: admin
+      _AIRFLOW_WWW_USER_EMAIL: admin@example.com
+      PG_HOST: postgres
+      PG_PORT: 5432
+      PG_DB: airflow
+      PG_USER: airflow
+      PG_PASSWORD: airflow
+    volumes:
+      - ../dags:/opt/airflow/dags
+      - ./data:/opt/airflow/data
+    command: >
+      bash -c "
+      airflow db init &&
+      (airflow users create --username admin --password admin --firstname Admin --lastname User --role Admin --email admin@example.com || true)
+      "
+
+  airflow_webserver:
+    image: apache/airflow:2.7.1
+    depends_on:
+      - airflow_init
+    environment:
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__CORE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres:5432/airflow
+      PG_HOST: postgres
+      PG_PORT: 5432
+      PG_DB: airflow
+      PG_USER: airflow
+      PG_PASSWORD: airflow
+
+    volumes:
+      - ../dags:/opt/airflow/dags
+      - ./data:/opt/airflow/data
+    ports:
+      - "8080:8080"
+    command: webserver 
+
+  airflow_scheduler:
+    image: apache/airflow:2.7.1
+    depends_on: 
+      - airflow_webserver
+    environment:
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__CORE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres:5432/airflow
+      PG_HOST: postgres
+      PG_PORT: 5432
+      PG_DB: airflow
+      PG_USER: airflow
+      PG_PASSWORD: airflow
+    volumes:
+      - ../dags:/opt/airflow/dags
+      - ./data:/opt/airflow/data
+    command: scheduler
+
+volumes:
+  postgres_data:
